@@ -1,0 +1,9 @@
+hypothesis,p_value,adjusted_p_value,adjusted_decision,observed_result,result_unit,business_conclusion
+H01 - Completion Rate,7.152730430489191e-13,5.7221843443913526e-12,Reject H0,3.013973083251553,pp,Higher completion rate
+H02 - Relative Threshold,0.6364714256184951,1.0,Fail to reject H0,4.758777146744199,% relative,5% relative improvement not demonstrated
+H02 - Absolute Threshold,0.9999984348282447,1.0,Fail to reject H0,3.013973083251553,pp,5 pp improvement not demonstrated
+H03 - Completion Time,0.00038245063146003086,0.002677154420220216,Reject H0,16.42620149559148,seconds saved,Shorter completion time among completers
+H04 - Backward Navigation,1.0,1.0,Fail to reject H0,7.313046536402801,pp increase,Reduction in backward navigation not demonstrated
+H05 - Age Group,0.0034040073834937165,0.0204240443009623,Reject H0,15.729803512993385,LR statistic,Completion effect varies by age group
+H05 - Tenure Group,0.7204824620416708,1.0,Fail to reject H0,1.3365089348662877,LR statistic,No evidence of interaction with tenure
+H05 - Digital Activity,0.7562073582296241,1.0,Fail to reject H0,0.5588793140777852,LR statistic,No evidence of interaction with digital activity

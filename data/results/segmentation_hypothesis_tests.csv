@@ -1,0 +1,4 @@
+segment,total_clients,categories,lr_statistic,degrees_freedom,p_value,converged,decision
+age_group,50390,5,15.729803512993385,4,0.0034040073834937165,True,Reject H0
+tenure_group,50488,4,1.3365089348662877,3,0.7204824620416708,True,Fail to reject H0
+digital_activity_group,50488,3,0.5588793140777852,2,0.7562073582296241,True,Fail to reject H0

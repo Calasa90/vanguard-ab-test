@@ -30,7 +30,7 @@ Digital Footprints se encuentra originalmente dividido en dos archivos, que se h
 - [x] 1. EDA y limpieza de datos
 - [x] 2. Integración de datos
 - [x] 3. Métricas de rendimiento
-- [ ] 4. Contraste de hipótesis
+- [x] 4. Contraste de hipótesis
 - [ ] 5. Evaluación del experimento
 - [ ] 6. Presentación final
 - [ ] 7. Mejora y finalización del proyecto
@@ -54,7 +54,7 @@ La fase de visualización mediante Tableau se ha excluido de los requisitos obli
 | `03_eda_experiment_clients.ipynb` | Experiment Roster | ✅ Completado |
 | `04_data_integration.ipynb` | Data Integration | ✅ Completado |
 | `05_performance_metrics.ipynb` | Performance Metrics | ✅ Completado |
-| `06_hypothesis_testing.ipynb` | Hypothesis Testing | ⏳ Pendiente |
+| `06_hypothesis_testing.ipynb` | Hypothesis Testing | ✅ Completado |
 | `07_experiment_evaluation.ipynb` | Experiment Evaluation | ⏳ Pendiente |
 
 ## EDA & Data Cleaning
@@ -315,7 +315,7 @@ Para cada dimensión se han comparado los siguientes indicadores:
 
 Estos resultados permiten identificar perfiles prioritarios para investigar posibles dificultades de usabilidad.
 
-La segmentación tiene carácter exploratorio. Las diferencias observadas deberán evaluarse mediante contrastes estadísticos antes de concluir que las características de los clientes modifican el efecto de la nueva interfaz.
+La segmentación tiene carácter exploratorio. Los contrastes de interacción posteriores se limitan a edad, antigüedad y actividad digital previa; las demás dimensiones permanecen como análisis descriptivos.
 
 ## Performance Summary
 
@@ -343,7 +343,80 @@ Sin embargo, también presenta una mayor proporción de retrocesos, repeticiones
 
 Los resultados sugieren oportunidades de mejora en el diseño, especialmente en las primeras etapas del proceso y para determinados perfiles de clientes.
 
-Todavía no se dispone de evidencia estadística suficiente para recomendar una implementación definitiva.
+Los contrastes posteriores confirman mejoras en finalización y tiempo, pero no demuestran que se supere el umbral mínimo de mejora. La recomendación definitiva queda pendiente de la evaluación del experimento.
+
+## Hypothesis Testing
+
+Se han evaluado cinco bloques de hipótesis mediante ocho contrastes principales sobre la población experimental de 50.500 clientes. Se utiliza un nivel de significación de 0,05, el cliente como unidad de análisis y la corrección conjunta de Holm.
+
+| Contraste | Método | P-value original | P-value ajustado | Decisión ajustada |
+|---|---|---:|---:|---|
+| H01 - Completion Rate | Z de proporciones | 7,15e-13 | 5,72e-12 | Rechazar H0 |
+| H02 - Relative Threshold | Wald unilateral | 0,636471 | 1 | No rechazar H0 |
+| H02 - Absolute Threshold | Wald unilateral | 0,999998 | 1 | No rechazar H0 |
+| H03 - Completion Time | t de Welch | 0,000382 | 0,002677 | Rechazar H0 |
+| H04 - Backward Navigation | Z de proporciones | 1 | 1 | No rechazar H0 |
+| H05 - Age Group | Likelihood Ratio Test | 0,003404 | 0,020424 | Rechazar H0 |
+| H05 - Tenure Group | Likelihood Ratio Test | 0,720482 | 1 | No rechazar H0 |
+| H05 - Digital Activity | Likelihood Ratio Test | 0,756207 | 1 | No rechazar H0 |
+
+### H01 - Completion Rate
+
+La tasa global de finalización aumenta del 63,34 % al 66,35 %: +3,014 pp y +4,759 % relativo. El IC bilateral del 95 % de la diferencia es [2,179; 3,849] pp. Equivale a aproximadamente 30 finalizaciones adicionales por cada 1.000 clientes. La mejora mantiene su significación tras Holm.
+
+### H02 - Cost-Effectiveness Threshold
+
+Se evalúan dos interpretaciones del umbral de trabajo del 5 %: mejora relativa del 5 % y mejora absoluta de 5 pp. Ninguna queda demostrada. El IC del 95 % de la mejora relativa es [3,415; 6,120] %, mientras que el intervalo absoluto queda por debajo de 5 pp. La interpretación exacta del umbral debe confirmarse con el equipo docente. No se dispone de costes ni beneficios monetarios para calcular la rentabilidad real.
+
+### H03 - Completion Time
+
+Entre clientes con finalización válida, el tiempo medio por cliente pasa de 6,5208 a 6,2471 minutos. El ahorro medio es de 16,43 segundos (4,20 %), con IC del 95 % [6,86; 25,99] segundos. El resultado mantiene su significación tras Holm. Es una comparación condicionada a la finalización, no una estimación del efecto temporal para todos los clientes.
+
+### H04 - Backward Navigation
+
+Sobre todos los clientes asignados, la proporción con al menos un retroceso aumenta del 26,10 % al 33,41 % (+7,313 pp; +28,02 % relativo). El contraste unilateral de reducción no permite rechazar H0. El IC bilateral sin ajustar del 95 % [6,517; 8,107] pp aporta evidencia de aumento, no de equivalencia. Los retrocesos son un indicador indirecto de fricción.
+
+### H05 - Customer Segmentation
+
+Se comparan modelos de regresión logística con y sin interacción entre la interfaz y cada dimensión seleccionada. Los tres modelos comparativos convergen. Se excluyen los valores ausentes por variable y las categorías vacías.
+
+| Dimensión | Clientes | Estadístico LR | Grados de libertad | P-value ajustado |
+|---|---:|---:|---:|---:|
+| Edad | 50.390 | 15,7298 | 4 | 0,020424 |
+| Antigüedad | 50.488 | 1,3365 | 3 | 1 |
+| Actividad digital | 50.488 | 0,5589 | 2 | 1 |
+
+Solo la edad presenta evidencia de interacción sobre las odds de finalización. No se encuentra evidencia suficiente de interacción para las otras dos dimensiones.
+
+| Edad | Mejora absoluta (pp) | Mejora relativa (%) |
+|---|---:|---:|
+| 18-29 | 6,23 | 9,52 |
+| 30-44 | 2,56 | 3,92 |
+| 45-59 | 1,42 | 2,18 |
+| 60-74 | 3,03 | 5,10 |
+| 75-90 | 3,88 | 8,69 |
+
+Las mejoras por segmento son descriptivas, no contrastes individuales. El grupo de mayor edad sigue presentando la menor tasa de finalización y constituye un perfil prioritario para investigar accesibilidad.
+
+### Sensitivity Analysis
+
+| Métrica alternativa | Control | Test | Diferencia Test - Control | P-value unilateral |
+|---|---:|---:|---:|---:|
+| Cualquier confirmación por cliente | 65,59 % | 69,29 % | +3,71 pp | 3,51e-19 |
+| Tiempo medio por cliente sin sesiones outlier | 4,9984 min | 4,5558 min | -26,56 s | 4,68e-39 |
+| Clientes con retrocesos entre quienes tienen transiciones | 29,09 % | 35,41 % | +6,33 pp | 1 |
+
+Las tres comparaciones mantienen la dirección de los resultados principales. Los contrastes de sensibilidad son complementarios y no forman parte de la corrección Holm de los ocho contrastes principales.
+
+### Validación y conclusión estadística
+
+- 50.500 clientes únicos, sin duplicados.
+- Cinco bloques de hipótesis, ocho contrastes principales y tres de sensibilidad.
+- Tres contrastes significativos después de Holm.
+- Ningún p-value ausente o fuera del intervalo [0, 1].
+- Cuatro archivos de resultados exportados.
+
+La nueva interfaz mejora la finalización y reduce el tiempo entre quienes completan, pero aumenta los retrocesos observados y no demuestra superar el umbral mínimo. La edad merece atención especial. La evaluación del diseño experimental y la recomendación de implementación quedan pendientes del notebook 07.
 
 ## Processed Datasets
 
@@ -412,6 +485,11 @@ Las tablas de resultados se almacenan en formato CSV dentro de `data/results/`.
 | `segmentation_digital_activity_group.csv` | Segmentación por actividad digital |
 | `segmentation_phone_activity_group.csv` | Segmentación por actividad telefónica |
 
+| `hypothesis_testing_summary.csv` | Ocho contrastes y corrección Holm |
+| `segmentation_hypothesis_tests.csv` | Contrastes de interacción y p-values originales |
+| `age_segment_effect.csv` | Mejoras descriptivas por edad |
+| `hypothesis_sensitivity.csv` | Contrastes de sensibilidad |
+
 Estas tablas permiten reutilizar los resultados durante la elaboración de visualizaciones, documentación y presentación final.
 
 ## Research Questions
@@ -419,7 +497,7 @@ Estas tablas permiten reutilizar los resultados durante la elaboración de visua
 ### Rendimiento de la nueva interfaz
 
 - ¿La nueva interfaz aumenta la tasa de finalización del proceso?
-- ¿La mejora alcanza el umbral mínimo del 5 % planteado en el proyecto?
+- ¿La mejora supera el umbral de trabajo del 5 % (interpretación pendiente de confirmar)?
 - ¿La nueva interfaz reduce el tiempo necesario para completar el proceso?
 - ¿La nueva interfaz reduce los retrocesos durante la navegación?
 
@@ -438,7 +516,7 @@ Estas tablas permiten reutilizar los resultados durante la elaboración de visua
 - ¿Qué limitaciones presentan los datos y el diseño experimental?
 - ¿Existe evidencia suficiente para recomendar la implementación de la nueva interfaz?
 
-Las hipótesis estadísticas y los criterios de evaluación se documentarán antes de realizar los contrastes correspondientes.
+Las hipótesis estadísticas y los criterios de evaluación se han documentado en el notebook 06. No fueron prerregistrados y se formularon tras el análisis descriptivo.
 
 Las hipótesis derivadas de los resultados exploratorios se identificarán como tales.
 
@@ -471,6 +549,15 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - Aplicar criterios comunes de segmentación a los grupos Control y Test.
 - Diferenciar los resultados descriptivos de los resultados estadísticamente significativos.
 
+### Hypothesis Testing
+
+- Utilizar todos los clientes asignados como denominador principal para finalización y retrocesos.
+- Aplicar contrastes unilaterales según la dirección de mejora planteada.
+- Utilizar Welch para comparar tiempos medios por cliente y regresión logística para evaluar interacciones.
+- Limitar los contrastes de segmentación a edad, antigüedad y actividad digital previa.
+- Aplicar Holm conjuntamente a los ocho contrastes principales; conservar los intervalos bilaterales del 95 % sin ajustar.
+- Mantener separados los contrastes principales y los análisis de sensibilidad.
+
 ## Limitaciones del análisis
 
 - Las sesiones de un mismo cliente no son necesariamente independientes.
@@ -484,11 +571,19 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - La segmentación tiene carácter exploratorio.
 - Los resultados descriptivos no permiten establecer por sí solos significación estadística ni causalidad.
 
+- Las hipótesis no fueron prerregistradas; la corrección por multiplicidad no elimina el carácter exploratorio del análisis.
+- La selección de clientes que finalizan o presentan transiciones puede depender de la interfaz.
+- No se dispone de información económica suficiente para calcular la rentabilidad real.
+- La comparabilidad de los grupos y el mecanismo de asignación quedan pendientes de evaluación.
+- Los intervalos de confianza no están ajustados por comparaciones múltiples.
+
 ## Tecnologías y herramientas
 
 - Python
 - Pandas
 - NumPy
+- SciPy
+- Statsmodels
 - Matplotlib
 - Seaborn
 - PyArrow
@@ -509,29 +604,26 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - ✅ Performance Metrics
 - ✅ Customer Segmentation
 - ✅ Performance Data Export
+- ✅ Hypothesis Testing
+- ✅ Multiple Testing Correction
+- ✅ Statistical Results Export
 
 Se ha completado la exploración, limpieza, integración y análisis descriptivo de los datasets, obteniendo una población experimental de 50.500 clientes, 69.447 sesiones y 317.235 interacciones.
 
 Se han calculado los principales indicadores de rendimiento, realizado análisis de sensibilidad y estudiado seis dimensiones de segmentación.
 
+Se han completado también los cinco bloques de hipótesis, los ocho contrastes principales, la corrección de Holm y los tres contrastes de sensibilidad.
+
 ### Próxima fase
 
-🔄 Hypothesis Testing
+🔄 Experiment Evaluation & Business Recommendations (`07_experiment_evaluation.ipynb`)
 
-- Definición de hipótesis nulas y alternativas.
-- Selección de pruebas estadísticas.
-- Evaluación de la tasa de finalización.
-- Evaluación del umbral mínimo de mejora.
-- Contraste de diferencias en los tiempos de finalización.
-- Contraste de diferencias en los retrocesos.
-- Evaluación de posibles diferencias entre segmentos.
-- Cálculo de intervalos de confianza y tamaños del efecto.
-- Interpretación estadística y empresarial de los resultados.
+- Evaluar la comparabilidad de los grupos y posibles desequilibrios.
+- Integrar los resultados descriptivos y estadísticos.
+- Formular recomendaciones empresariales y de implementación.
 
 ### Fases posteriores
 
-- Experiment Evaluation.
-- Final Business Recommendations.
 - Presentación final.
 - Consolidación de funciones reutilizables.
 - Documentación de dependencias.
