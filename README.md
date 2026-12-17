@@ -31,7 +31,7 @@ Digital Footprints se encuentra originalmente dividido en dos archivos, que se h
 - [x] 2. Integración de datos
 - [x] 3. Métricas de rendimiento
 - [x] 4. Contraste de hipótesis
-- [ ] 5. Evaluación del experimento
+- [x] 5. Evaluación del experimento
 - [ ] 6. Presentación final
 - [ ] 7. Mejora y finalización del proyecto
 
@@ -55,7 +55,7 @@ La fase de visualización mediante Tableau se ha excluido de los requisitos obli
 | `04_data_integration.ipynb` | Data Integration | ✅ Completado |
 | `05_performance_metrics.ipynb` | Performance Metrics | ✅ Completado |
 | `06_hypothesis_testing.ipynb` | Hypothesis Testing | ✅ Completado |
-| `07_experiment_evaluation.ipynb` | Experiment Evaluation | ⏳ Pendiente |
+| `07_experiment_evaluation.ipynb` | Experiment Evaluation & Business Recommendations | ✅ Completado |
 
 ## EDA & Data Cleaning
 
@@ -343,7 +343,7 @@ Sin embargo, también presenta una mayor proporción de retrocesos, repeticiones
 
 Los resultados sugieren oportunidades de mejora en el diseño, especialmente en las primeras etapas del proceso y para determinados perfiles de clientes.
 
-Los contrastes posteriores confirman mejoras en finalización y tiempo, pero no demuestran que se supere el umbral mínimo de mejora. La recomendación definitiva queda pendiente de la evaluación del experimento.
+Los contrastes posteriores confirman mejoras en finalización y tiempo, pero no demuestran que se supere el umbral mínimo de mejora. La evaluación definitiva se desarrolla en el notebook 07 y recomienda optimizar y volver a evaluar la interfaz.
 
 ## Hypothesis Testing
 
@@ -378,7 +378,7 @@ Sobre todos los clientes asignados, la proporción con al menos un retroceso aum
 
 ### H05 - Customer Segmentation
 
-Se comparan modelos de regresión logística con y sin interacción entre la interfaz y cada dimensión seleccionada. Los tres modelos comparativos convergen. Se excluyen los valores ausentes por variable y las categorías vacías.
+Se comparan modelos de regresión logística con y sin interacción entre la interfaz y cada dimensión seleccionada. Los modelos de las tres comparaciones convergen. Se excluyen los valores ausentes por variable y las categorías vacías.
 
 | Dimensión | Clientes | Estadístico LR | Grados de libertad | P-value ajustado |
 |---|---:|---:|---:|---:|
@@ -416,7 +416,151 @@ Las tres comparaciones mantienen la dirección de los resultados principales. Lo
 - Ningún p-value ausente o fuera del intervalo [0, 1].
 - Cuatro archivos de resultados exportados.
 
-La nueva interfaz mejora la finalización y reduce el tiempo entre quienes completan, pero aumenta los retrocesos observados y no demuestra superar el umbral mínimo. La edad merece atención especial. La evaluación del diseño experimental y la recomendación de implementación quedan pendientes del notebook 07.
+La nueva interfaz mejora la finalización y reduce el tiempo entre quienes completan, pero aumenta los retrocesos observados y no demuestra superar el umbral mínimo. La edad merece atención especial. La evaluación del diseño experimental y la recomendación de implementación se desarrollan en el notebook 07.
+
+## Experiment Evaluation & Business Recommendations
+
+El notebook 07 integra los resultados descriptivos y estadísticos para evaluar el diseño experimental, la experiencia del cliente y las implicaciones empresariales del rediseño.
+
+### Experiment Design Evaluation
+
+Los grupos Control (23.532 clientes) y Test (26.968 clientes) presentan tamaños diferentes. No se conoce la proporción de asignación prevista, por lo que esta diferencia no demuestra por sí sola un sesgo de asignación.
+
+Se evalúa el equilibrio de seis variables numéricas mediante la diferencia de medias estandarizada (SMD), utilizando 0,10 como referencia orientativa.
+
+| Variable | SMD absoluta Control vs Test | SMD absoluta participantes vs no participantes |
+|---|---:|---:|
+| Edad | 0,0216 | 0,1983 |
+| Antigüedad en meses | 0,0147 | 0,0104 |
+| Número de cuentas | 0,0187 | 0,0062 |
+| Saldo | 0,0039 | 0,0241 |
+| Llamadas | 0,0308 | 0,4636 |
+| Accesos digitales | 0,0296 | 0,9115 |
+
+Las seis variables presentan un equilibrio favorable entre Control y Test. Las distribuciones de género y los indicadores de calidad también muestran diferencias reducidas. Esto favorece la comparabilidad observada, pero no permite verificar el mecanismo de aleatorización.
+
+### Population Representativeness
+
+| Población de referencia | Clientes | Porcentaje |
+|---|---:|---:|
+| Experimental | 50.500 | 71,52 % |
+| No experimental | 20.109 | 28,48 % |
+| Total | 70.609 | 100 % |
+
+Los participantes presentan una edad media superior (47,32 frente a 44,24 años), menos llamadas (3,09 frente a 4,11) y más accesos digitales (6,13 frente a 4,15). Las diferencias de actividad digital y telefónica son especialmente relevantes.
+
+El buen equilibrio interno no garantiza la representatividad respecto a los perfiles disponibles ni al conjunto de clientes de Vanguard.
+
+### Navigation Data Quality
+
+| Indicador | Control | Test |
+|---|---:|---:|
+| Sesiones sin inicio registrado | 1.281 | 3.985 |
+| Proporción sobre todas las sesiones | 3,97 % | 10,71 % |
+| Sesiones con confirmación sin inicio | 1.146 | 3.830 |
+| Proporción sobre todas las sesiones | 3,55 % | 10,29 % |
+
+La diferencia en los registros de inicio puede afectar a la definición estricta de finalización. No es posible determinar si se debe al registro de eventos, al comportamiento de los usuarios o al diseño de la interfaz. Los análisis de sensibilidad mantienen la dirección favorable de la mejora de finalización.
+
+### Performance & Statistical Results Review
+
+| Indicador principal | Resultado Test frente a Control | Interpretación |
+|---|---:|---|
+| Finalización por cliente | +3,01 pp (+4,76 % relativo) | Mejora significativa tras Holm |
+| Tiempo medio por cliente que completa | -16,43 s | Mejora significativa tras Holm |
+| Clientes con retrocesos (todos los asignados) | +7,31 pp | Aumento observado; no se demuestra una reducción |
+| Umbral relativo del 5 % | No demostrado | Mejora próxima al objetivo de trabajo |
+| Umbral absoluto de 5 pp | No demostrado | Mejora observada inferior al objetivo |
+| Interacción con edad | p ajustado = 0,020424 | Evidencia de interacción sobre las odds de finalización |
+
+### Customer Experience Evaluation
+
+| Etapa | Ahorro medio en transiciones consecutivas hacia delante | Variación de la tasa de retrocesos (Test - Control) |
+|---|---:|---:|
+| Start | 6,57 s | No aplicable |
+| Step 1 | -3,30 s | +8,46 pp |
+| Step 2 | 0,63 s | +7,26 pp |
+| Step 3 | 22,98 s | -1,16 pp |
+
+Un ahorro negativo representa un incremento del tiempo. Step 1 y Step 2 son las prioridades de investigación. La ruta Step 1 → Start pasa del 9,56 % al 18,03 % de las transiciones con origen en Step 1. Step 3 mejora globalmente, aunque la ruta hacia Start aumenta. No se consideran los reinicios posteriores a Confirm como errores confirmados.
+
+#### Experiencia por edad
+
+| Edad | Mejora de finalización (pp) | Ahorro medio por cliente que completa (s) | Incremento de clientes con retrocesos (pp) |
+|---|---:|---:|---:|
+| 18-29 | 6,23 | 18,25 | 1,22 |
+| 30-44 | 2,56 | 23,92 | 3,75 |
+| 45-59 | 1,42 | 10,93 | 8,92 |
+| 60-74 | 3,03 | 7,32 | 9,21 |
+| 75-90 | 3,88 | -32,01 | 13,08 |
+
+La finalización utiliza todos los clientes asignados de cada segmento; los retrocesos utilizan únicamente clientes con transiciones disponibles. Los resultados por segmento son descriptivos. El grupo de 75 a 90 años presenta la menor tasa de finalización, el mayor incremento de retrocesos y un aumento del tiempo medio. Se recomienda investigar la accesibilidad y la usabilidad, sin atribuir causalidad a la edad.
+
+### Business Impact Assessment
+
+Aplicando las tasas observadas a una población ilustrativa de 1.000 clientes asignados:
+
+| Indicador | Control | Test | Diferencia |
+|---|---:|---:|---:|
+| Clientes que completan | 633,35 | 663,49 | +30,14 |
+| Clientes con retrocesos | 261,01 | 334,14 | +73,13 |
+
+Las categorías pueden solaparse y no deben restarse entre sí. Las cifras ilustran las tasas observadas, no constituyen una predicción garantizada.
+
+| Umbral de trabajo | Tasa requerida | Tasa observada | Finalizaciones adicionales necesarias por 1.000 respecto a Test |
+|---|---:|---:|---:|
+| Mejora relativa del 5 % | 66,50 % | 66,35 % | 1,53 |
+| Mejora absoluta de 5 pp | 68,34 % | 66,35 % | 19,86 |
+
+No se demuestra estadísticamente superar ninguno de los umbrales evaluados. La interpretación oficial del 5 % sigue pendiente de confirmación. Sin costes de implementación, valor económico de las finalizaciones ni información operativa adicional, no puede calcularse la rentabilidad real.
+
+### Business Recommendations
+
+**OPTIMIZE AND RETEST — Optimizar y volver a evaluar.**
+
+No se recomienda descartar el rediseño ni proceder directamente a una implementación generalizada.
+
+| Prioridad | Recomendación |
+|---|---|
+| Alta | Investigar las dificultades de Step 1 y Step 2 mediante pruebas de usabilidad. |
+| Alta | Evaluar la accesibilidad para clientes de mayor edad. |
+| Alta | Mejorar la trazabilidad de eventos de inicio, confirmación y navegación. |
+| Alta | Realizar un nuevo A/B Test tras las modificaciones. |
+| Media | Conservar las mejoras observadas en Start y Step 3. |
+| Media | Incorporar costes y beneficios para evaluar la rentabilidad. |
+
+Hoja de ruta: diagnóstico → optimización → validación de usabilidad → nuevo A/B Test → evaluación empresarial → implementación progresiva condicionada a los resultados → monitorización.
+
+### Future Improvements
+
+- Documentar el mecanismo de asignación y la proporción experimental prevista.
+- Definir previamente las hipótesis, los KPIs, el umbral empresarial y el tamaño muestral necesario.
+- Evaluar la estabilidad temporal de los resultados y la duración necesaria del experimento. El periodo observado no demuestra por sí solo que la duración sea suficiente.
+- Mejorar los identificadores de intentos, el orden de eventos simultáneos y la monitorización de calidad por variante.
+- Incorporar dispositivo, navegador, mensajes de error, feedback, solicitudes de soporte y tipo de operación.
+- Investigar secuencias de navegación, abandono, representatividad y posibles interacciones adicionales.
+- Incorporar información económica para un análisis coste-beneficio.
+
+### Validación final
+
+| Indicador | Resultado |
+|---|---:|
+| Clientes experimentales únicos | 50.500 |
+| Sesiones experimentales | 69.447 |
+| Clientes y sesiones duplicados | 0 |
+| Asignaciones ausentes | 0 |
+| Variables numéricas equilibradas entre grupos | 6 |
+| Variables por encima del umbral SMD entre participantes y no participantes | 3 |
+| Contrastes principales revisados | 8 |
+| Contrastes significativos tras Holm | 3 |
+| Análisis de sensibilidad revisados | 3 |
+| Tablas de evaluación exportadas | 10 |
+
+### Final Business Conclusion
+
+La nueva interfaz consigue que más clientes completen el proceso y reduce el tiempo medio entre quienes lo completan. Sin embargo, aumenta los retrocesos observados, presenta diferencias de experiencia según la edad y no demuestra superar el umbral empresarial evaluado.
+
+La recomendación final es conservar las mejoras, optimizar las áreas de dificultad y validar nuevamente el diseño antes de una implementación generalizada.
 
 ## Processed Datasets
 
@@ -484,11 +628,20 @@ Las tablas de resultados se almacenan en formato CSV dentro de `data/results/`.
 | `segmentation_accounts_group.csv` | Segmentación por número de cuentas |
 | `segmentation_digital_activity_group.csv` | Segmentación por actividad digital |
 | `segmentation_phone_activity_group.csv` | Segmentación por actividad telefónica |
-
 | `hypothesis_testing_summary.csv` | Ocho contrastes y corrección Holm |
 | `segmentation_hypothesis_tests.csv` | Contrastes de interacción y p-values originales |
 | `age_segment_effect.csv` | Mejoras descriptivas por edad |
 | `hypothesis_sensitivity.csv` | Contrastes de sensibilidad |
+| `experiment_group_distribution.csv` | Distribución experimental |
+| `experiment_covariate_balance.csv` | Equilibrio de variables numéricas |
+| `experiment_gender_comparison.csv` | Distribución de género por variante |
+| `experiment_data_quality.csv` | Indicadores de calidad por variante |
+| `population_coverage.csv` | Cobertura de la población de referencia |
+| `population_representativeness.csv` | Comparación de participantes y no participantes |
+| `navigation_data_quality.csv` | Sesiones sin inicio y confirmaciones sin inicio |
+| `step_experience_summary.csv` | Tiempo y retrocesos por etapa |
+| `business_impact_per_1000.csv` | Impacto ilustrativo por 1.000 clientes |
+| `business_threshold_summary.csv` | Comparación de umbrales empresariales |
 
 Estas tablas permiten reutilizar los resultados durante la elaboración de visualizaciones, documentación y presentación final.
 
@@ -558,6 +711,14 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - Aplicar Holm conjuntamente a los ocho contrastes principales; conservar los intervalos bilaterales del 95 % sin ajustar.
 - Mantener separados los contrastes principales y los análisis de sensibilidad.
 
+### Experiment Evaluation
+
+- Evaluar el equilibrio mediante SMD y utilizar 0,10 como referencia orientativa, no como prueba de aleatorización.
+- Diferenciar comparabilidad interna y representatividad externa.
+- Comparar la calidad de los registros por variante.
+- Traducir las tasas observadas a escenarios ilustrativos por 1.000 clientes.
+- Separar significación estadística, relevancia empresarial y rentabilidad económica.
+
 ## Limitaciones del análisis
 
 - Las sesiones de un mismo cliente no son necesariamente independientes.
@@ -574,7 +735,9 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - Las hipótesis no fueron prerregistradas; la corrección por multiplicidad no elimina el carácter exploratorio del análisis.
 - La selección de clientes que finalizan o presentan transiciones puede depender de la interfaz.
 - No se dispone de información económica suficiente para calcular la rentabilidad real.
-- La comparabilidad de los grupos y el mecanismo de asignación quedan pendientes de evaluación.
+- El equilibrio observado no verifica la aleatorización ni la proporción prevista de asignación.
+- Los participantes difieren de los no participantes en edad y actividad digital y telefónica, lo que limita la generalización.
+- No se ha evaluado formalmente la suficiencia de la duración ni la estabilidad temporal de los efectos.
 - Los intervalos de confianza no están ajustados por comparaciones múltiples.
 
 ## Tecnologías y herramientas
@@ -595,7 +758,7 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 
 ## Estado actual
 
-🚧 Proyecto en desarrollo.
+✅ Análisis completado (7 de 7 notebooks). Presentación y cierre técnico pendientes.
 
 ### Fases completadas
 
@@ -607,33 +770,32 @@ Las hipótesis derivadas de los resultados exploratorios se identificarán como 
 - ✅ Hypothesis Testing
 - ✅ Multiple Testing Correction
 - ✅ Statistical Results Export
+- ✅ Experiment Evaluation
+- ✅ Business Recommendations
+- ✅ Evaluation Results Export
 
-Se ha completado la exploración, limpieza, integración y análisis descriptivo de los datasets, obteniendo una población experimental de 50.500 clientes, 69.447 sesiones y 317.235 interacciones.
+Se ha completado el análisis de 50.500 clientes, 69.447 sesiones y 317.235 interacciones experimentales, incluyendo seis dimensiones de segmentación, ocho contrastes principales, tres análisis de sensibilidad y la evaluación empresarial final.
 
-Se han calculado los principales indicadores de rendimiento, realizado análisis de sensibilidad y estudiado seis dimensiones de segmentación.
+Se han generado 23 tablas CSV de resultados (9 de rendimiento, 4 estadísticas y 10 de evaluación).
 
-Se han completado también los cinco bloques de hipótesis, los ocho contrastes principales, la corrección de Holm y los tres contrastes de sensibilidad.
+**Recomendación final: Optimize and Retest.**
 
 ### Próxima fase
 
-🔄 Experiment Evaluation & Business Recommendations (`07_experiment_evaluation.ipynb`)
-
-- Evaluar la comparabilidad de los grupos y posibles desequilibrios.
-- Integrar los resultados descriptivos y estadísticos.
-- Formular recomendaciones empresariales y de implementación.
+🔄 Presentación final: guion, guía de diseño y selección de gráficos preparados; montaje visual, revisión y ensayo pendientes.
 
 ### Fases posteriores
 
-- Presentación final.
-- Consolidación de funciones reutilizables.
+- Consolidación de funciones reutilizables en archivos `.py`.
 - Documentación de dependencias.
 - Validación final de reproducibilidad.
+- Incorporación de los enlaces pendientes del proyecto.
 
 ## Recursos del proyecto
 
 - Fuente de los datasets: pendiente de incorporar.
 - Kanban Board: pendiente de incorporar.
-- Presentación final: pendiente de elaboración.
+- Presentación final: en preparación; enlace pendiente de incorporar.
 
 ## Contexto académico
 
