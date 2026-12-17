@@ -1,0 +1,3 @@
+Variation,total_sessions,sessions_without_start,confirmations_without_start,missing_start_pct,confirm_without_start_pct
+Control,32243,1281,1146,3.9729553701578637,3.554259839344974
+Test,37204,3985,3830,10.711213847973337,10.294591979357058
